@@ -1,5 +1,18 @@
 [
   {
+    "id": "testing-my7hrkdc",
+    "slug": "testing-my7hrkdc",
+    "published_at": "2026-12-28T16:28:32.347Z",
+    "title": "Testing",
+    "summary": "Test",
+    "category": "Announcement",
+    "content": "<p>Tulis berita di sini...</p>",
+    "cover_url": "",
+    "status": "published",
+    "author_name": "Admin Everlight",
+    "updated_at": "2026-12-28T16:28:32.347Z"
+  },
+  {
     "id": "evermoon-countdown",
     "slug": "menyambut-akhir-evermoon-smp",
     "title": "Menyambut Akhir Evermoon SMP",
