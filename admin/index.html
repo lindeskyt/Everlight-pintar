@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin EverNews (GitHub)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/evernews.css">
+  <link rel="stylesheet" href="/assets/css/theme.css">
+  <link rel="stylesheet" href="/assets/css/everbot-nav.css">
+  <script src="/assets/js/theme.js"></script>
+  <script src="/assets/js/everbot-nav.js" defer></script>
+</head>
+<body>
+  <main class="wrap narrow">
+    <p id="msg" style="font-weight:700;"></p>
+
+    <form id="login" class="form" hidden style="max-width:420px;margin:32px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;">
+      <h1 style="margin:0 0 6px;">Login Admin</h1>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:13px;">Masukkan password admin untuk mengelola berita EverNews (penyimpanan GitHub).</p>
+      <input id="pass" type="password" placeholder="Password Admin" required>
+      <button class="primary" type="submit">Masuk</button>
+    </form>
+
+    <section id="dash" hidden>
+      <h1>Dashboard Admin</h1>
+      <p id="stats" class="meta"></p>
+
+      <div class="row">
+        <button id="newBtn" class="primary" type="button">+ Buat Artikel</button>
+        <button id="pushGhBtn" type="button" style="background:#059669;color:#fff;border-color:#059669;">🚀 Simpan ke GitHub</button>
+        <button id="dlJsonBtn" type="button">⬇ Download articles.json</button>
+        <button id="logout" type="button">Keluar</button>
+      </div>
+
+      <details style="margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;">
+        <summary style="cursor:pointer;font-weight:700;">⚙️ Pengaturan Simpan Otomatis ke GitHub</summary>
+        <div class="form" style="margin-top:10px;">
+          <input id="ghRepo" placeholder="username/nama-repo (contoh: everlight/web)">
+          <input id="ghBranch" placeholder="Branch (biasanya: main)" value="main">
+          <input id="ghToken" type="password" placeholder="GitHub Personal Access Token (disimpan di browser ini saja)">
+          <button type="button" id="saveGhCfg" class="primary">Simpan Pengaturan GitHub</button>
+          <p class="meta" style="margin:0;">Kalau tidak pakai token, cukup klik <b>Download articles.json</b> lalu upload ke folder <code>data/</code> di GitHub.</p>
+        </div>
+      </details>
+
+      <h2>Daftar Artikel</h2>
+      <div id="rows" style="display:grid;gap:12px;"></div>
+    </section>
+
+    <form id="edit" class="form" hidden>
+      <input id="title" placeholder="Judul artikel" maxlength="150" required>
+      <textarea id="summary" placeholder="Ringkasan singkat" maxlength="300" required></textarea>
+      <select id="category"></select>
+      <label>Gambar utama (URL atau upload file kecil)
+        <input id="coverUrl" type="url" placeholder="https://... (opsional)" style="width:100%;margin-top:6px;">
+        <input id="cover" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;margin-top:6px;">
+      </label>
+      <img id="preview" hidden alt="" style="max-height:200px;object-fit:cover;">
+      <div class="row">
+        <button type="button" data-cmd="h2">Judul</button>
+        <button type="button" data-cmd="p">Paragraf</button>
+        <button type="button" data-cmd="bold"><b>B</b></button>
+        <button type="button" data-cmd="italic"><i>I</i></button>
+        <button type="button" data-cmd="insertUnorderedList">• List</button>
+        <button type="button" data-cmd="insertOrderedList">1. List</button>
+        <button type="button" data-cmd="createLink">Link</button>
+      </div>
+      <div id="editor" contenteditable="true"></div>
+      <div class="row">
+        <button type="submit" value="draft">Simpan Draft</button>
+        <button type="submit" value="published" class="primary">Publikasikan</button>
+        <button type="button" id="back">Kembali</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="/assets/js/admin.js"></script>
+</body>
+</html>

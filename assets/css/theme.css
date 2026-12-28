@@ -1,0 +1,11 @@
+#themeBtn{position:fixed;right:14px;bottom:14px;z-index:50;padding:10px 14px;border-radius:99px;border:1px solid #F59B05;background:#2B2A63;color:#fff;cursor:pointer}
+html[data-theme=dark]{color-scheme:dark;--paper:#14132b;--ink:#ecebfa;--muted:#b3b0c8;--line:rgba(255,255,255,.14);--card:#1e1d3d;--head:#fff}
+html[data-theme=dark] .site-header{background:rgba(20,19,43,.94)}
+html[data-theme=dark] :is(.brand-name,.section-title,.count-label,.time-number,h1){color:#fff}
+html[data-theme=dark] .nav-links a{color:#d6d4ea}
+html[data-theme=dark] .hero,html[data-theme=dark] .hero::before{background:radial-gradient(ellipse at 50% 45%,#6b4310,#2a1d22 55%,#14132b)}
+html[data-theme=dark] :is(.hero-copy,.hero-note,.eyebrow){color:#f3e6d0}
+html[data-theme=dark] :is(.brand img,.hero-logo){mix-blend-mode:normal}
+html[data-theme=dark] :is(.community,.count-panel){background:var(--card)}
+html[data-theme=dark] .count-panel{box-shadow:12px 12px 0 #5a3d12}
+html[data-theme=dark] .tiktok-btn{color:#fff;border-color:#FFBD59}

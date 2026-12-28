@@ -1,0 +1,28 @@
+[
+  {
+    "id": "evermoon-countdown",
+    "slug": "menyambut-akhir-evermoon-smp",
+    "title": "Menyambut Akhir Evermoon SMP",
+    "summary": "Bersiaplah menghadapi momen penutupan musim Evermoon pada 15 Januari 2027 pukul 23.59 WIB bersama seluruh komunitas.",
+    "category": "Event",
+    "status": "published",
+    "author_name": "Admin Everlight",
+    "cover_url": "",
+    "published_at": "2026-12-26T10:00:00+07:00",
+    "updated_at": "2026-12-26T10:00:00+07:00",
+    "content": "<p>Musim Evermoon SMP telah menjadi tempat berkumpulnya banyak cerita dan karya luar biasa dari seluruh pemain Everlight Community.</p><h2>Jadwal Penutupan</h2><p>Hitung mundur aktif di halaman utama dan akan berakhir pada <b>15 Januari 2027 pukul 23.59 WIB</b>. Jangan lupa abadikan bangunan favoritmu!</p>"
+  },
+  {
+    "id": "update-navigasi-everbot",
+    "slug": "update-navigasi-dan-everbot",
+    "title": "Update Navigasi & Kehadiran EverBot",
+    "summary": "Sekarang semua menu berada di tombol garis tiga kiri atas, dilengkapi EverBot yang langsung menyambut saat membuka website.",
+    "category": "Development",
+    "status": "published",
+    "author_name": "Admin Everlight",
+    "cover_url": "",
+    "published_at": "2026-12-28T09:30:00+07:00",
+    "updated_at": "2026-12-28T09:30:00+07:00",
+    "content": "<p>Kami merapikan tampilan navigasi agar lebih ringan di HP maupun desktop. Cukup ketuk ikon <b>garis tiga (☰) di kiri atas</b> untuk membuka seluruh menu.</p><ul><li>Beranda & Countdown Evermoon</li><li>EverNews (berita komunitas berbasis GitHub)</li><li>Admin Panel dengan password</li><li>EverBot sebagai pemandu interaktif</li></ul>"
+  }
+]
