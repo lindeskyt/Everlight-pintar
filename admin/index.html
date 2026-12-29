@@ -2,80 +2,159 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Admin EverNews (GitHub)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin EverNews — Everlight Community</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F59B05" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14132b" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/evernews.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
   <link rel="stylesheet" href="/assets/css/theme.css">
   <link rel="stylesheet" href="/assets/css/everbot-nav.css">
   <script src="/assets/js/theme.js"></script>
-  <script src="/assets/js/everbot-nav.js" defer></script>
 </head>
 <body>
-  <main class="wrap narrow">
-    <p id="msg" style="font-weight:700;"></p>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
 
-    <form id="login" class="form" hidden style="max-width:420px;margin:32px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;">
-      <h1 style="margin:0 0 6px;">Login Admin</h1>
-      <p style="margin:0 0 10px;color:var(--muted);font-size:13px;">Masukkan password admin untuk mengelola berita EverNews (penyimpanan GitHub).</p>
-      <input id="pass" type="password" placeholder="Password Admin" required>
-      <button class="primary" type="submit">Masuk</button>
+  <header class="el-header">
+    <div class="el-nav-wrap">
+      <div class="el-nav-left">
+        <button class="el-burger" id="elBurger" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="elDrawer">
+          <span></span><span></span><span></span>
+        </button>
+        <a class="el-brand" href="/" aria-label="Everlight Community — Beranda">
+          <img src="/assets/logo-sm.png" alt="" width="36" height="36">
+          <span class="el-brand-name">Everlight</span>
+        </a>
+      </div>
+      <nav class="el-top-links" aria-label="Tautan cepat">
+        <a href="/evernews">EverNews</a>
+        <a class="el-top-cta" href="https://chat.whatsapp.com/HsZYXrLAd8C6iNQIwjjcjN" target="_blank" rel="noopener noreferrer">Gabung Komunitas <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="el-backdrop" id="elBackdrop" aria-hidden="true"></div>
+  <aside class="el-drawer" id="elDrawer" aria-label="Menu utama" aria-hidden="true" inert>
+    <div class="el-drawer-head">
+      <a class="el-brand" href="/">
+        <img src="/assets/logo-sm.png" alt="" width="36" height="36">
+        <span class="el-brand-name">Everlight</span>
+      </a>
+      <button class="el-drawer-close" id="elDrawerClose" type="button" aria-label="Tutup menu">✕</button>
+    </div>
+    <div class="el-drawer-label" id="drawerNavLabel">Navigasi</div>
+    <nav class="el-drawer-menu" aria-labelledby="drawerNavLabel">
+      <a class="el-drawer-item" href="/#beranda">🏠 Beranda</a>
+      <a class="el-drawer-item" href="/#evermoon">🌙 Countdown Evermoon</a>
+      <a class="el-drawer-item" href="/#komunitas">💬 Komunitas</a>
+      <a class="el-drawer-item" href="/evernews">📰 EverNews</a>
+      <a class="el-drawer-item" href="/admin" aria-current="page">🔐 Admin Panel</a>
+    </nav>
+    <div class="el-drawer-div"></div>
+    <div class="el-drawer-label" id="drawerLinksLabel">Tautan Resmi</div>
+    <div class="el-drawer-menu" aria-labelledby="drawerLinksLabel">
+      <a class="el-drawer-item" href="https://chat.whatsapp.com/HsZYXrLAd8C6iNQIwjjcjN" target="_blank" rel="noopener noreferrer">📱 Gabung Grup WhatsApp ↗</a>
+      <a class="el-drawer-item" href="https://tiktok.com/@everlight_smp" target="_blank" rel="noopener noreferrer">🎵 TikTok Official ↗</a>
+    </div>
+    <div class="el-drawer-div"></div>
+    <div class="el-drawer-label" id="drawerPrefsLabel">Asisten &amp; Tampilan</div>
+    <div class="el-drawer-menu" aria-labelledby="drawerPrefsLabel">
+      <button class="el-drawer-item" type="button" id="elDrawerBot">🤖 Tanya EverBot</button>
+      <button class="el-drawer-item" type="button" id="elThemeBtn"><span id="elThemeLabel">🌙 Mode Gelap</span></button>
+    </div>
+  </aside>
+
+  <button class="eb-fab" id="ebFab" type="button" aria-haspopup="dialog">
+    <span class="eb-dot" aria-hidden="true"></span><span class="eb-fab-label">EverBot</span>
+  </button>
+
+  <main class="wrap admin-wrap" id="konten">
+    <p id="msg" class="toast" role="alert" aria-live="assertive" hidden></p>
+
+    <form id="login" class="panel login-panel" hidden>
+      <h1>Login Admin</h1>
+      <p class="hint">Masukkan password admin untuk mengelola berita EverNews.</p>
+      <label class="field" for="pass">Password admin
+        <input id="pass" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" type="submit" id="loginBtn">Masuk</button>
+      <p class="hint">Lupa password? Hubungi pengelola website.</p>
     </form>
 
-    <section id="dash" hidden>
-      <h1>Dashboard Admin</h1>
-      <p id="stats" class="meta"></p>
-
-      <div class="row">
-        <button id="newBtn" class="primary" type="button">+ Buat Artikel</button>
-        <button id="pushGhBtn" type="button" style="background:#059669;color:#fff;border-color:#059669;">🚀 Simpan ke GitHub</button>
-        <button id="dlJsonBtn" type="button">⬇ Download articles.json</button>
+    <section id="dash" hidden aria-labelledby="dashTitle">
+      <div class="dash-head">
+        <div>
+          <h1 id="dashTitle">Dashboard Admin</h1>
+          <p id="stats" class="meta"></p>
+        </div>
         <button id="logout" type="button">Keluar</button>
       </div>
-
-      <details style="margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;">
-        <summary style="cursor:pointer;font-weight:700;">⚙️ Pengaturan Simpan Otomatis ke GitHub</summary>
-        <div class="form" style="margin-top:10px;">
-          <input id="ghRepo" placeholder="username/nama-repo (contoh: everlight/web)">
-          <input id="ghBranch" placeholder="Branch (biasanya: main)" value="main">
-          <input id="ghToken" type="password" placeholder="GitHub Personal Access Token (disimpan di browser ini saja)">
-          <button type="button" id="saveGhCfg" class="primary">Simpan Pengaturan GitHub</button>
-          <p class="meta" style="margin:0;">Kalau tidak pakai token, cukup klik <b>Download articles.json</b> lalu upload ke folder <code>data/</code> di GitHub.</p>
-        </div>
-      </details>
-
+      <p id="roNotice" class="notice-box" role="status" hidden>Mode baca saja: penyimpanan ke GitHub belum diatur di server, jadi artikel belum bisa disimpan.</p>
+      <div class="actions">
+        <button id="newBtn" class="primary needs-write" type="button">+ Buat Artikel</button>
+        <button id="dlJsonBtn" type="button">⬇ Unduh cadangan JSON</button>
+        <button id="reloadBtn" type="button">🔄 Muat ulang</button>
+      </div>
+      <p class="hint">Setiap artikel yang disimpan dikirim ke GitHub oleh server. Perubahan tampil di website sekitar 30 detik kemudian.</p>
       <h2>Daftar Artikel</h2>
-      <div id="rows" style="display:grid;gap:12px;"></div>
+      <div id="rows" class="rows"></div>
     </section>
 
-    <form id="edit" class="form" hidden>
-      <input id="title" placeholder="Judul artikel" maxlength="150" required>
-      <textarea id="summary" placeholder="Ringkasan singkat" maxlength="300" required></textarea>
-      <select id="category"></select>
-      <label>Gambar utama (URL atau upload file kecil)
-        <input id="coverUrl" type="url" placeholder="https://... (opsional)" style="width:100%;margin-top:6px;">
-        <input id="cover" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;margin-top:6px;">
+    <form id="edit" class="panel form" hidden>
+      <h1 id="editTitle">Buat Artikel</h1>
+      <label class="field" for="title">Judul artikel <span class="hint">(maks. 150 karakter)</span>
+        <input id="title" maxlength="150" required autocomplete="off">
       </label>
-      <img id="preview" hidden alt="" style="max-height:200px;object-fit:cover;">
-      <div class="row">
-        <button type="button" data-cmd="h2">Judul</button>
-        <button type="button" data-cmd="p">Paragraf</button>
-        <button type="button" data-cmd="bold"><b>B</b></button>
-        <button type="button" data-cmd="italic"><i>I</i></button>
-        <button type="button" data-cmd="insertUnorderedList">• List</button>
-        <button type="button" data-cmd="insertOrderedList">1. List</button>
-        <button type="button" data-cmd="createLink">Link</button>
+      <label class="field" for="summary">Ringkasan singkat <span class="hint">(tampil di kartu EverNews, maks. 300 karakter)</span>
+        <textarea id="summary" maxlength="300" rows="3" required></textarea>
+      </label>
+      <label class="field" for="category">Kategori
+        <select id="category"></select>
+      </label>
+
+      <fieldset class="cover-field">
+        <legend>Gambar utama <span class="hint">(opsional)</span></legend>
+        <label class="hint" for="coverUrl">Tempel alamat gambar (diawali https://)</label>
+        <input id="coverUrl" type="text" inputmode="url" placeholder="https://... (opsional)" autocomplete="off">
+        <label class="hint" for="cover">Atau unggah gambar dari perangkat (JPG/PNG/WebP, otomatis dikecilkan)</label>
+        <input id="cover" type="file" accept="image/jpeg,image/png,image/webp">
+        <div class="cover-preview" id="coverPreviewWrap" hidden>
+          <img id="preview" alt="Pratinjau gambar utama">
+          <button type="button" id="coverClear" class="btn-small">Hapus gambar</button>
+        </div>
+      </fieldset>
+
+      <div class="editor-block">
+        <span class="field-label" id="editorLabel">Isi artikel</span>
+        <div class="toolbar" role="toolbar" aria-label="Format teks" aria-controls="editor">
+          <button type="button" data-cmd="h2" title="Jadikan judul bagian">Judul</button>
+          <button type="button" data-cmd="p" title="Jadikan paragraf">Paragraf</button>
+          <button type="button" data-cmd="bold" aria-label="Tebal"><b>B</b></button>
+          <button type="button" data-cmd="italic" aria-label="Miring"><i>I</i></button>
+          <button type="button" data-cmd="insertUnorderedList" aria-label="Daftar poin">• List</button>
+          <button type="button" data-cmd="insertOrderedList" aria-label="Daftar bernomor">1. List</button>
+          <button type="button" data-cmd="createLink">Link</button>
+        </div>
+        <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="editorLabel" data-placeholder="Tulis berita di sini..."></div>
       </div>
-      <div id="editor" contenteditable="true"></div>
-      <div class="row">
-        <button type="submit" value="draft">Simpan Draft</button>
-        <button type="submit" value="published" class="primary">Publikasikan</button>
+
+      <div class="actions">
+        <button type="submit" name="status" value="draft" class="needs-write">Simpan Draft</button>
+        <button type="submit" name="status" value="published" class="primary needs-write">Publikasikan</button>
         <button type="button" id="back">Kembali</button>
       </div>
+      <p class="hint">Tombol Publikasikan langsung menayangkan artikel di EverNews. Pilih Simpan Draft kalau belum siap tayang.</p>
     </form>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="/assets/vendor/dompurify.min.js"></script>
+  <script src="/assets/js/everbot-nav.js"></script>
   <script src="/assets/js/admin.js"></script>
 </body>
 </html>

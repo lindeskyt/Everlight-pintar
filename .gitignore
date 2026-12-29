@@ -1,0 +1,8 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Dependencies & tooling
+node_modules/
+.vercel/

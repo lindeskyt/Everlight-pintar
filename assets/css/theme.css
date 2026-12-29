@@ -1,11 +1,56 @@
-#themeBtn{position:fixed;right:14px;bottom:14px;z-index:50;padding:10px 14px;border-radius:99px;border:1px solid #F59B05;background:#2B2A63;color:#fff;cursor:pointer}
-html[data-theme=dark]{color-scheme:dark;--paper:#14132b;--ink:#ecebfa;--muted:#b3b0c8;--line:rgba(255,255,255,.14);--card:#1e1d3d;--head:#fff}
-html[data-theme=dark] .site-header{background:rgba(20,19,43,.94)}
-html[data-theme=dark] :is(.brand-name,.section-title,.count-label,.time-number,h1){color:#fff}
-html[data-theme=dark] .nav-links a{color:#d6d4ea}
-html[data-theme=dark] .hero,html[data-theme=dark] .hero::before{background:radial-gradient(ellipse at 50% 45%,#6b4310,#2a1d22 55%,#14132b)}
-html[data-theme=dark] :is(.hero-copy,.hero-note,.eyebrow){color:#f3e6d0}
-html[data-theme=dark] :is(.brand img,.hero-logo){mix-blend-mode:normal}
-html[data-theme=dark] :is(.community,.count-panel){background:var(--card)}
-html[data-theme=dark] .count-panel{box-shadow:12px 12px 0 #5a3d12}
-html[data-theme=dark] .tiktok-btn{color:#fff;border-color:#FFBD59}
+/* Everlight shared base: dark tokens, focus rings, utilities */
+:root {
+  color-scheme: light;
+  --focus: #2B2A63;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --focus: #FFBD59;
+  --paper: #14132b;
+  --ink: #ecebfa;
+  --muted: #b8b5cc;
+  --line: rgba(255, 255, 255, .14);
+  --card: #1e1d3d;
+  --head: #ffffff;
+  --accent: #FFBD59;
+  --tag: #FFBD59;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html.scroll-lock,
+html.scroll-lock body { overflow: hidden; }
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 100;
+  background: #2B2A63;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font: 700 13px/1.2 "Plus Jakarta Sans", Arial, sans-serif;
+  text-decoration: none;
+  transition: top .15s ease;
+}
+.skip-link:focus { top: 12px; }
+html[data-theme="dark"] .skip-link { background: #FFBD59; color: #14132b; }

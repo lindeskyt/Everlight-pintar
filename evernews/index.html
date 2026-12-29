@@ -2,97 +2,125 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EverNews — Everlight Community</title>
+  <meta name="description" content="Berita, pengumuman, dan pembaruan terbaru dari Everlight Community.">
+  <meta name="theme-color" content="#F59B05" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14132b" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://www.everlightsmp.my.id/evernews">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Everlight Community">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="EverNews — Everlight Community">
+  <meta property="og:description" content="Berita, pengumuman, dan pembaruan terbaru dari Everlight Community.">
+  <meta property="og:url" content="https://www.everlightsmp.my.id/evernews">
+  <meta property="og:image" content="https://www.everlightsmp.my.id/assets/evermoon-logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EverNews — Everlight Community">
+  <meta name="twitter:description" content="Berita, pengumuman, dan pembaruan terbaru dari Everlight Community.">
+  <meta name="twitter:image" content="https://www.everlightsmp.my.id/assets/evermoon-logo.png">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/evernews.css">
   <link rel="stylesheet" href="/assets/css/theme.css">
   <link rel="stylesheet" href="/assets/css/everbot-nav.css">
   <script src="/assets/js/theme.js"></script>
-  <script src="/assets/js/everbot-nav.js" defer></script>
 </head>
 <body>
-  <main class="wrap">
-    <h1>EverNews</h1>
-    <div class="row">
-      <input id="q" type="search" placeholder="Cari berita">
-      <select id="cat"><option value="">Semua kategori</option></select>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header class="el-header">
+    <div class="el-nav-wrap">
+      <div class="el-nav-left">
+        <button class="el-burger" id="elBurger" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="elDrawer">
+          <span></span><span></span><span></span>
+        </button>
+        <a class="el-brand" href="/" aria-label="Everlight Community — Beranda">
+          <img src="/assets/logo-sm.png" alt="" width="36" height="36">
+          <span class="el-brand-name">Everlight</span>
+        </a>
+      </div>
+      <nav class="el-top-links" aria-label="Tautan cepat">
+        <a href="/evernews" aria-current="page">EverNews</a>
+        <a class="el-top-cta" href="https://chat.whatsapp.com/HsZYXrLAd8C6iNQIwjjcjN" target="_blank" rel="noopener noreferrer">Gabung Komunitas <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
-    <p id="msg">Memuat berita…</p>
+  </header>
+
+  <div class="el-backdrop" id="elBackdrop" aria-hidden="true"></div>
+  <aside class="el-drawer" id="elDrawer" aria-label="Menu utama" aria-hidden="true" inert>
+    <div class="el-drawer-head">
+      <a class="el-brand" href="/">
+        <img src="/assets/logo-sm.png" alt="" width="36" height="36">
+        <span class="el-brand-name">Everlight</span>
+      </a>
+      <button class="el-drawer-close" id="elDrawerClose" type="button" aria-label="Tutup menu">✕</button>
+    </div>
+    <div class="el-drawer-label" id="drawerNavLabel">Navigasi</div>
+    <nav class="el-drawer-menu" aria-labelledby="drawerNavLabel">
+      <a class="el-drawer-item" href="/#beranda">🏠 Beranda</a>
+      <a class="el-drawer-item" href="/#evermoon">🌙 Countdown Evermoon</a>
+      <a class="el-drawer-item" href="/#komunitas">💬 Komunitas</a>
+      <a class="el-drawer-item" href="/evernews" aria-current="page">📰 EverNews</a>
+      <a class="el-drawer-item" href="/admin">🔐 Admin Panel</a>
+    </nav>
+    <div class="el-drawer-div"></div>
+    <div class="el-drawer-label" id="drawerLinksLabel">Tautan Resmi</div>
+    <div class="el-drawer-menu" aria-labelledby="drawerLinksLabel">
+      <a class="el-drawer-item" href="https://chat.whatsapp.com/HsZYXrLAd8C6iNQIwjjcjN" target="_blank" rel="noopener noreferrer">📱 Gabung Grup WhatsApp ↗</a>
+      <a class="el-drawer-item" href="https://tiktok.com/@everlight_smp" target="_blank" rel="noopener noreferrer">🎵 TikTok Official ↗</a>
+    </div>
+    <div class="el-drawer-div"></div>
+    <div class="el-drawer-label" id="drawerPrefsLabel">Asisten &amp; Tampilan</div>
+    <div class="el-drawer-menu" aria-labelledby="drawerPrefsLabel">
+      <button class="el-drawer-item" type="button" id="elDrawerBot">🤖 Tanya EverBot</button>
+      <button class="el-drawer-item" type="button" id="elThemeBtn"><span id="elThemeLabel">🌙 Mode Gelap</span></button>
+    </div>
+  </aside>
+
+  <button class="eb-fab" id="ebFab" type="button" aria-haspopup="dialog">
+    <span class="eb-dot" aria-hidden="true"></span><span class="eb-fab-label">EverBot</span>
+  </button>
+
+  <main class="wrap" id="konten">
+    <div class="page-head">
+      <h1>EverNews</h1>
+      <p class="page-lead">Berita, pengumuman, dan pembaruan terbaru dari Everlight Community.</p>
+    </div>
+
+    <div class="row filters">
+      <div class="field grow">
+        <label class="sr-only" for="q">Cari berita</label>
+        <input id="q" type="search" placeholder="Cari berita" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="sr-only" for="cat">Kategori berita</label>
+        <select id="cat"><option value="">Semua kategori</option></select>
+      </div>
+    </div>
+
+    <p id="msg" class="meta" role="status" aria-live="polite">Memuat berita…</p>
     <div class="grid" id="list"></div>
   </main>
 
-  <div id="readerModal" hidden style="position:fixed;inset:0;z-index:80;background:rgba(15,14,36,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;">
-    <div style="width:min(700px,100%);max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+  <div class="reader-modal" id="readerModal" hidden>
+    <div class="reader-box" id="readerBox" role="dialog" aria-modal="true" aria-labelledby="readerTitle" tabindex="-1">
+      <div class="reader-top">
         <div class="meta" id="readerMeta"></div>
-        <button type="button" id="readerClose" aria-label="Tutup">✕</button>
+        <button type="button" id="readerClose" class="icon-btn" aria-label="Tutup berita">✕</button>
       </div>
-      <h2 id="readerTitle" style="margin:12px 0;"></h2>
-      <img id="readerImg" hidden alt="" style="width:100%;max-height:320px;object-fit:cover;margin-bottom:14px;">
-      <div id="readerBody"></div>
+      <h2 id="readerTitle"></h2>
+      <img id="readerImg" hidden alt="">
+      <div id="readerBody" class="reader-body"></div>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
-  <script>
-    const CATS = ['Announcement','Server Update','Community','Event','Maintenance','Development','Other'];
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const fmtDate = d => d ? new Date(d).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}) : '';
-    const clean = h => window.DOMPurify
-      ? DOMPurify.sanitize(h, {ALLOWED_TAGS:['h2','h3','p','div','br','b','strong','i','em','ul','ol','li','a','img','figure','figcaption'], ALLOWED_ATTR:['href','src','alt']})
-      : h;
-
-    CATS.forEach(c => cat.add(new Option(c, c)));
-    let all = [];
-
-    function render() {
-      const s = q.value.trim().toLowerCase();
-      const filtered = all
-        .filter(a => a.status === 'published')
-        .filter(a => !cat.value || a.category === cat.value)
-        .filter(a => !s || (a.title + ' ' + a.summary + ' ' + a.content).toLowerCase().includes(s))
-        .sort((a, b) => new Date(b.published_at || b.updated_at) - new Date(a.published_at || a.updated_at));
-
-      msg.textContent = filtered.length ? '' : 'Belum ada berita yang cocok.';
-      list.innerHTML = filtered.map(a => `
-        <article class="card" data-id="${esc(a.id)}" style="cursor:pointer">
-          ${a.cover_url ? `<img src="${esc(a.cover_url)}" alt="" loading="lazy">` : ''}
-          <div class="meta"><span class="tag">${esc(a.category)}</span> · ${fmtDate(a.published_at || a.updated_at)}</div>
-          <h3>${esc(a.title)}</h3>
-          <p>${esc(a.summary)}</p>
-          <div class="meta">${esc(a.author_name || 'Admin Everlight')}</div>
-        </article>`).join('');
-    }
-
-    async function load() {
-      try {
-        const res = await fetch('/data/articles.json?v=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        all = await res.json();
-        render();
-      } catch (e) {
-        msg.textContent = 'Gagal memuat berita dari /data/articles.json.';
-      }
-    }
-
-    list.onclick = e => {
-      const card = e.target.closest('article[data-id]');
-      if (!card) return;
-      const a = all.find(x => x.id === card.dataset.id);
-      if (!a) return;
-      readerMeta.innerHTML = `<span class="tag">${esc(a.category)}</span> · ${fmtDate(a.published_at || a.updated_at)} · ${esc(a.author_name || 'Admin Everlight')}`;
-      readerTitle.textContent = a.title;
-      readerImg.hidden = !a.cover_url;
-      if (a.cover_url) readerImg.src = a.cover_url;
-      readerBody.innerHTML = clean(a.content);
-      readerModal.hidden = false;
-    };
-    readerClose.onclick = () => readerModal.hidden = true;
-    readerModal.onclick = e => { if (e.target === readerModal) readerModal.hidden = true; };
-    q.oninput = render;
-    cat.onchange = render;
-    load();
-  </script>
+  <script src="/assets/vendor/dompurify.min.js"></script>
+  <script src="/assets/js/everbot-nav.js"></script>
+  <script src="/assets/js/evernews.js"></script>
 </body>
 </html>

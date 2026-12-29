@@ -1,0 +1,10 @@
+{
+  "name": "everlight-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Website Everlight Community (static + Vercel Functions)",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs --mock-github",
+    "test": "node --test"
+  }
+}
