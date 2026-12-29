@@ -183,7 +183,7 @@ describe("EverBot AI chat (/api/chat) dengan mock upstream Griphub", () => {
     assert.ok(up.body.max_tokens > 0 && up.body.max_tokens <= 1000);
     assert.equal(up.body.messages[0].role, "system");
     const system = up.body.messages[0].content;
-    for (const fact of ["Everlight Community", "15 Januari 2027", "WhatsApp", "EverNews", "Admin Panel", "Jangan pernah mengarang"]) {
+    for (const fact of ["Everlight Community", "5 Januari 2027", "WhatsApp", "EverNews", "Admin Panel", "Jangan pernah mengarang"]) {
       assert.ok(system.includes(fact), `system prompt harus memuat: ${fact}`);
     }
     assert.deepEqual(up.body.messages.slice(1), [
