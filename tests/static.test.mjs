@@ -94,19 +94,19 @@ test("home: countdown tidak spam aria-live; logo punya dimensi; gambar punya wid
   assert.match(read("assets/css/theme.css"), /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
 });
 
-test("tanggal Evermoon konsisten: 5 Januari 2027 pukul 23.59 WIB", () => {
-  assert.match(read("index.html"), /Berakhir pada 5 Januari 2027 · 23\.59 WIB/);
-  assert.match(read("assets/js/home.js"), /new Date\("2027-01-05T23:59:59\+07:00"\)/);
+test("tanggal Evermoon konsisten: 5 Januari 2027 pukul 09.00 WIB", () => {
+  assert.match(read("index.html"), /Berakhir pada 5 Januari 2027 · 09\.00 WIB/);
+  assert.match(read("assets/js/home.js"), /new Date\("2027-01-05T09:00:00\+07:00"\)/);
   const ebotJs = read("assets/js/everbot-nav.js");
   assert.match(ebotJs, /Hitung mundur 5 Jan 2027/);
-  assert.match(ebotJs, /Countdown Evermoon berakhir pada <b>5 Januari 2027 pukul 23\.59 WIB<\/b>/);
-  assert.match(read("api/_lib/everbot.js"), /Countdown Evermoon di beranda berakhir pada 5 Januari 2027 pukul 23\.59 WIB/);
+  assert.match(ebotJs, /Countdown Evermoon berakhir pada <b>5 Januari 2027 pukul 09\.00 WIB<\/b>/);
+  assert.match(read("api/_lib/everbot.js"), /Countdown Evermoon di beranda berakhir pada 5 Januari 2027 pukul 09\.00 WIB/);
   const articles = JSON.parse(read("data/articles.json"));
   const closing = articles.find((a) => a.id === "evermoon-countdown");
   assert.ok(closing, "artikel penutupan Evermoon harus ada");
-  assert.match(closing.content, /5 Januari 2027 pukul 23\.59 WIB/);
+  assert.match(closing.content, /5 Januari 2027 pukul 09\.00 WIB/);
   for (const file of ["index.html", "assets/js/home.js", "assets/js/everbot-nav.js", "api/_lib/everbot.js", "data/articles.json", "tests/chat.test.mjs"]) {
-    assert.doesNotMatch(read(file), /15 Januari 2027|15 Jan 2027|2027-01-15/, `${file}: masih memuat tanggal lama`);
+    assert.doesNotMatch(read(file), /15 Januari 2027|15 Jan 2027|2027-01-15|23\.59 WIB|23:59:59/, `${file}: masih memuat tanggal/jam lama`);
   }
 });
 

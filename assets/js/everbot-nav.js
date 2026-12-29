@@ -207,7 +207,7 @@
     const RULES = [
       { test: /\b(admin|password|pw|login|masuk)\b/i, answer: "Admin Panel bisa dibuka lewat menu <b>garis tiga (☰) → Admin Panel</b>. Halaman itu hanya untuk admin dan dilindungi password." },
       { test: /\b(evernews|berita|artikel|news)\b/i, answer: "Buka <b>EverNews</b> di menu garis tiga (☰) kiri atas untuk membaca dan mencari berita komunitas." },
-      { test: /\b(evermoon|countdown|hitung\s+mundur)\b/i, answer: "Countdown Evermoon berakhir pada <b>5 Januari 2027 pukul 23.59 WIB</b>. Hitung mundurnya ada di bagian Evermoon pada beranda." },
+      { test: /\b(evermoon|countdown|hitung\s+mundur)\b/i, answer: "Countdown Evermoon berakhir pada <b>5 Januari 2027 pukul 09.00 WIB</b>. Hitung mundurnya ada di bagian Evermoon pada beranda." },
       { test: /\b(tiktok)\b/i, answer: "TikTok resmi Everlight: <b>@everlight_smp</b> (tautan ada di menu garis tiga)." },
       { test: /\b(wa|whatsapp|grup|gabung|komunitas)\b/i, answer: "Tautan grup WhatsApp resmi tersedia di Beranda dan di menu garis tiga (☰)." },
       { test: /\b(halo|hai|hi|hello|pagi|siang|sore|malam)\b/i, answer: "Halo juga! 👋 Silakan tanya soal fitur website Everlight, misalnya \"EverNews\", \"countdown\", atau \"WhatsApp\"." },

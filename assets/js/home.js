@@ -1,6 +1,6 @@
 /* Home page: countdown + scroll reveal */
 (() => {
-  const target = new Date("2027-01-05T23:59:59+07:00").getTime();
+  const target = new Date("2027-01-05T09:00:00+07:00").getTime();
   const ids = ["days", "hours", "minutes", "seconds"];
   const nodes = ids.map((id) => document.getElementById(id));
   const countdown = document.getElementById("countdown");

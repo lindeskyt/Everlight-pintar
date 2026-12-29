@@ -91,7 +91,7 @@ function buildSystemPrompt() {
     "- Everlight Community adalah komunitas Minecraft untuk bermain dan terhubung bersama. Situs resminya https://www.everlightsmp.my.id.",
     "- Menu utama ada di tombol garis tiga (☰) di kiri atas: Beranda, Countdown Evermoon, Komunitas, EverNews, Admin Panel, tautan WhatsApp, TikTok Official, dan pengaturan mode gelap/terang.",
     "- Beranda menampilkan sambutan Everlight Community, hitung mundur Evermoon, dan bagian komunitas.",
-    "- Countdown Evermoon di beranda berakhir pada 5 Januari 2027 pukul 23.59 WIB.",
+    "- Countdown Evermoon di beranda berakhir pada 5 Januari 2027 pukul 09.00 WIB.",
     "- EverNews ada di https://www.everlightsmp.my.id/evernews dan berisi berita serta pembaruan komunitas. Ada fitur pencarian dan filter kategori. Artikel terbaru antara lain: \"Pembaruan Besar Website Everlight Community: Navigasi Baru, EverBot & EverNews Live\", \"Menyambut Akhir Everlight SMP\", dan \"Update Navigasi & Kehadiran EverBot\". Untuk isi lengkap, arahkan pengguna membuka halaman EverNews.",
     "- Admin Panel ada di https://www.everlightsmp.my.id/admin dan hanya untuk admin yang punya password. Kamu tidak bisa login, tidak tahu password, dan tidak bisa mengubah artikel atau website.",
     "- Grup WhatsApp resmi: https://chat.whatsapp.com/HsZYXrLAd8C6iNQIwjjcjN (bisa juga lewat tombol \"Gabung Grup WhatsApp\" di beranda).",
