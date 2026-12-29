@@ -112,33 +112,44 @@ test("JS: tidak ada password/token hardcoded atau localStorage artikel/draft", (
   assert.match(ebotJs, /fetch\("\/api\/chat"/);
   assert.match(ebotJs, /botBubble\.textContent = result\.reply/);
   assert.doesNotMatch(ebotJs, /(botBubble|bubble)\.innerHTML\s*=\s*(result|reply|data)\b/);
-  assert.doesNotMatch(ebotJs, /AI_API_KEY|WUSROUTER_API_KEY|sk-[A-Za-z0-9_-]{10,}/);
+  assert.doesNotMatch(ebotJs, /AI_API_KEY|GRIPHUB_API_KEY|WUSROUTER_API_KEY|sk-[A-Za-z0-9_-]{10,}/);
   assert.doesNotMatch(ebotJs, /localStorage/);
   assert.doesNotMatch(ebotJs, /includes\(["']wa["']\)|Online/);
   assert.doesNotMatch(ebotJs, /createElement\(["']header|\.el-header["']\)\.remove|body\.prepend/);
 });
 
-test("EverBot AI: proxy server, tanpa kunci di browser, default Deepseek 1017 WusRouter", () => {
+test("EverBot AI: proxy server, tanpa kunci di browser, DeepSeek V4.1 Flash + backup GPT 6 Luna via Griphub", () => {
   assert.ok(exists("api/chat.js"));
   assert.ok(exists("api/_lib/everbot.js"));
   const ebotLib = read("api/_lib/everbot.js");
-  assert.match(ebotLib, /https:\/\/wusrouter\.com\/v1/);
-  assert.match(ebotLib, /ds\/deepseek-v4\.1-flash-1017:free/);
+  assert.match(ebotLib, /https:\/\/griphubrouter\.web\.id\/v1/);
+  assert.match(ebotLib, /const DEFAULT_MODEL = "deepseek-v4\.1-flash"/);
+  assert.match(ebotLib, /const DEFAULT_BACKUP_MODEL = "gpt-6-luna"/);
   assert.match(ebotLib, /process\.env\.AI_API_KEY/);
+  assert.match(ebotLib, /process\.env\.GRIPHUB_API_KEY/);
   assert.match(ebotLib, /15 Januari 2027/);
   assert.match(ebotLib, /chat\.whatsapp\.com/);
+  assert.doesNotMatch(ebotLib, /wusrouter/i, "EverBot tidak boleh masih memakai WusRouter");
   // Kunci asli tidak boleh ikut tersimpan di repo.
   assert.doesNotMatch(ebotLib + read("api/chat.js"), /sk-[A-Za-z0-9_-]{20,}/);
   // Browser hanya memanggil endpoint same-origin; CSP tetap mengizinkan connect-src 'self'.
   const v = JSON.parse(read("vercel.json"));
-  assert.equal(v.functions["api/chat.js"].maxDuration >= 20, true);
+  assert.equal(v.functions["api/chat.js"].maxDuration >= 24, true, "maxDuration harus cukup untuk model utama + cadangan");
   const global = v.headers.find((h) => h.source === "/(.*)");
   const csp = global.headers.find((h) => h.key === "Content-Security-Policy").value;
   assert.match(csp, /connect-src 'self'/);
   const envExample = read(".env.example");
-  for (const key of ["AI_API_KEY", "AI_BASE_URL", "AI_MODEL", "AI_TIMEOUT_MS"]) assert.match(envExample, new RegExp(key));
-  assert.match(read("README.md"), /AI_API_KEY/);
-  assert.match(read("README.md"), /deepseek-v4\.1-flash-1017:free/);
+  for (const key of ["AI_API_KEY", "AI_BASE_URL", "AI_MODEL", "AI_BACKUP_MODEL", "AI_TIMEOUT_MS"]) assert.match(envExample, new RegExp(key));
+  assert.match(envExample, /https:\/\/griphubrouter\.web\.id\/v1/);
+  assert.match(envExample, /deepseek-v4\.1-flash/);
+  assert.match(envExample, /gpt-6-luna/);
+  assert.doesNotMatch(envExample, /wusrouter/i);
+  const readme = read("README.md");
+  assert.match(readme, /AI_API_KEY/);
+  assert.match(readme, /deepseek-v4\.1-flash/);
+  assert.match(readme, /gpt-6-luna/);
+  assert.match(readme, /griphubrouter\.web\.id/);
+  assert.doesNotMatch(readme, /wusrouter/i);
 });
 
 test("everbot: pola kata 'wa' tidak cocok dengan 'waktu' (regex word-boundary)", () => {

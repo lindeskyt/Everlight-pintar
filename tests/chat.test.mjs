@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const chat = require("../api/chat.js");
 const ebot = require("../api/_lib/everbot.js");
 
-const ENV_KEYS = ["AI_API_KEY", "WUSROUTER_API_KEY", "AI_BASE_URL", "AI_MODEL", "AI_TIMEOUT_MS"];
+const ENV_KEYS = ["AI_API_KEY", "GRIPHUB_API_KEY", "AI_BASE_URL", "AI_MODEL", "AI_BACKUP_MODEL", "AI_TIMEOUT_MS"];
 const originHeaders = { origin: "http://localhost" };
 
 function call(handler, { method = "POST", headers = {}, body, ip = "10.30.0.1" } = {}) {
@@ -38,8 +38,10 @@ const json = (res, status, data) => {
   res.writeHead(status, { "Content-Type": "application/json" });
   res.end(JSON.stringify(data));
 };
+const replyWith = (res, content) => json(res, 200, { choices: [{ message: { role: "assistant", content } }] });
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-describe("EverBot AI chat (/api/chat) dengan mock upstream", () => {
+describe("EverBot AI chat (/api/chat) dengan mock upstream Griphub", () => {
   let upstream;
   let base;
   let savedEnv;
@@ -68,8 +70,8 @@ describe("EverBot AI chat (/api/chat) dengan mock upstream", () => {
         try { body = JSON.parse(raw); } catch { body = null; }
         captured.push({ url: req.url, method: req.method, headers: req.headers, body });
         res.on("error", () => {});
-        if (behavior) return behavior(req, res, body);
-        json(res, 200, { choices: [{ message: { role: "assistant", content: "Halo dari AI!" } }] });
+        if (behavior) return behavior(req, res, body, captured.length);
+        replyWith(res, "Halo dari AI!");
       });
     });
     await new Promise((resolve) => upstream.listen(0, "127.0.0.1", resolve));
@@ -93,8 +95,9 @@ describe("EverBot AI chat (/api/chat) dengan mock upstream", () => {
     }
     process.env.AI_API_KEY = "test-ai-key-123";
     process.env.AI_BASE_URL = base;
-    delete process.env.WUSROUTER_API_KEY;
+    delete process.env.GRIPHUB_API_KEY;
     delete process.env.AI_MODEL;
+    delete process.env.AI_BACKUP_MODEL;
     delete process.env.AI_TIMEOUT_MS;
     captured = [];
     behavior = null;
@@ -138,9 +141,9 @@ describe("EverBot AI chat (/api/chat) dengan mock upstream", () => {
     assert.equal(captured.length, 0, "input tidak valid tidak boleh memanggil AI");
   });
 
-  test("belum diatur: 503 fallback tanpa memanggil AI (alias WUSROUTER_API_KEY didukung)", async () => {
+  test("belum diatur: 503 fallback tanpa memanggil AI (alias GRIPHUB_API_KEY didukung)", async () => {
     delete process.env.AI_API_KEY;
-    delete process.env.WUSROUTER_API_KEY;
+    delete process.env.GRIPHUB_API_KEY;
     assert.equal(ebot.isConfigured(), false);
     const res = await ask(hello());
     assert.equal(res.status, 503);
@@ -149,11 +152,18 @@ describe("EverBot AI chat (/api/chat) dengan mock upstream", () => {
     assert.equal(res.body.fallback, true);
     assert.equal(captured.length, 0);
 
-    process.env.WUSROUTER_API_KEY = "alias-key";
+    process.env.GRIPHUB_API_KEY = "alias-key";
     assert.equal(ebot.isConfigured(), true);
   });
 
-  test("meneruskan percakapan ke model deepseek 1017 dengan system prompt di server", async () => {
+  test("default: DeepSeek V4.1 Flash -> Griphub, system prompt tetap di server", async () => {
+    assert.equal(ebot.DEFAULT_BASE_URL, "https://griphubrouter.web.id/v1");
+    const mockBase = process.env.AI_BASE_URL;
+    delete process.env.AI_BASE_URL;
+    assert.equal(ebot.baseUrl(), "https://griphubrouter.web.id/v1");
+    process.env.AI_BASE_URL = mockBase;
+    assert.deepEqual(ebot.modelPlan(), ["deepseek-v4.1-flash", "gpt-6-luna"]);
+
     const messages = [
       { role: "user", content: "  Halo EverBot  " },
       { role: "assistant", content: "Halo juga!" },
@@ -162,13 +172,13 @@ describe("EverBot AI chat (/api/chat) dengan mock upstream", () => {
     const res = await ask(messages);
     assert.equal(res.status, 200);
     assert.deepEqual(res.body, { ok: true, reply: "Halo dari AI!" });
-    assert.equal(captured.length, 1);
+    assert.equal(captured.length, 1, "model cadangan tidak dipanggil jika model utama berhasil");
     const up = captured[0];
     assert.equal(up.url, "/v1/chat/completions");
     assert.equal(up.method, "POST");
     assert.equal(up.headers.authorization, "Bearer test-ai-key-123");
     assert.match(up.headers["content-type"], /application\/json/);
-    assert.equal(up.body.model, "ds/deepseek-v4.1-flash-1017:free");
+    assert.equal(up.body.model, "deepseek-v4.1-flash");
     assert.equal(up.body.stream, false);
     assert.ok(up.body.max_tokens > 0 && up.body.max_tokens <= 1000);
     assert.equal(up.body.messages[0].role, "system");
@@ -182,33 +192,119 @@ describe("EverBot AI chat (/api/chat) dengan mock upstream", () => {
       { role: "user", content: "EverNews itu apa?" }
     ]);
 
-    // Model & base URL bisa diganti lewat environment.
+    // Model utama bisa diganti lewat environment.
     process.env.AI_MODEL = "model-lain";
+    assert.deepEqual(ebot.modelPlan(), ["model-lain", "gpt-6-luna"]);
     const res2 = await ask(hello());
     assert.equal(res2.status, 200);
     assert.equal(captured[1].body.model, "model-lain");
   });
 
+  test("backup otomatis ke GPT 6 Luna saat model utama gagal (500/401/429/kosong)", async () => {
+    const failures = [
+      { status: 500, body: { error: "primary down" } },
+      { status: 401, body: { error: "bad key" } },
+      { status: 429, body: { error: "rate limited" } },
+      { status: 200, body: { choices: [{ message: { content: "   " } }] } }
+    ];
+    for (const failure of failures) {
+      captured = [];
+      behavior = (req, res, body) => {
+        if (body && body.model === "deepseek-v4.1-flash") return json(res, failure.status, failure.body);
+        return replyWith(res, "Jawaban dari GPT 6 Luna.");
+      };
+      const res = await ask(hello());
+      assert.equal(res.status, 200, `status utama ${failure.status} harus diselamatkan backup`);
+      assert.deepEqual(res.body, { ok: true, reply: "Jawaban dari GPT 6 Luna." });
+      assert.equal(captured.length, 2);
+      assert.equal(captured[0].body.model, "deepseek-v4.1-flash");
+      assert.equal(captured[1].body.model, "gpt-6-luna");
+      assert.equal(captured[1].headers.authorization, "Bearer test-ai-key-123");
+      assert.equal(captured[1].url, "/v1/chat/completions");
+      assert.deepEqual(captured[1].body.messages, captured[0].body.messages, "cadangan menerima percakapan & system prompt yang sama");
+    }
+  });
+
+  test("backup dipakai saat model utama timeout; jika keduanya timeout -> 502 cepat", async () => {
+    process.env.AI_TIMEOUT_MS = "90";
+    // Model utama lambat, cadangan cepat.
+    behavior = (req, res, body) => {
+      if (body && body.model === "deepseek-v4.1-flash") {
+        setTimeout(() => { if (!res.writableEnded && !res.destroyed) replyWith(res, "terlambat"); }, 600);
+        return;
+      }
+      replyWith(res, "Cadangan merespons cepat.");
+    };
+    const t1 = Date.now();
+    const res = await ask(hello());
+    const elapsed1 = Date.now() - t1;
+    assert.equal(res.status, 200);
+    assert.equal(res.body.reply, "Cadangan merespons cepat.");
+    assert.deepEqual(captured.map((c) => c.body.model), ["deepseek-v4.1-flash", "gpt-6-luna"]);
+    assert.ok(elapsed1 < 500, `failover harus cepat, waktu: ${elapsed1}ms`);
+
+    // Keduanya lambat -> menyerah dengan 502, bukan menggantung.
+    captured = [];
+    behavior = (req, res) => {
+      setTimeout(() => { if (!res.writableEnded && !res.destroyed) replyWith(res, "terlambat"); }, 600);
+    };
+    const t2 = Date.now();
+    const both = await ask(hello());
+    const elapsed2 = Date.now() - t2;
+    assert.equal(both.status, 502);
+    assert.equal(both.body.fallback, true);
+    assert.match(both.body.error, /tidak bisa dihubungi/i);
+    assert.equal(captured.length, 2);
+    assert.ok(elapsed2 < 900, `dua percobaan timeout harus selesai cepat, waktu: ${elapsed2}ms`);
+  });
+
+  test("kedua model gagal -> 502 tanpa bocor detail; cadangan bisa dimatikan", async () => {
+    behavior = (req, res) => json(res, 500, { error: "INTERNAL-DETAIL-SECRET" });
+    const res = await ask(hello());
+    assert.equal(res.status, 502);
+    assert.equal(res.body.ok, false);
+    assert.equal(res.body.fallback, true);
+    assert.match(res.body.error, /tidak bisa dihubungi/i);
+    assert.equal(captured.length, 2);
+    assert.deepEqual(captured.map((c) => c.body.model), ["deepseek-v4.1-flash", "gpt-6-luna"]);
+    assert.doesNotMatch(JSON.stringify(res.body), /INTERNAL-DETAIL-SECRET|test-ai-key-123|griphub|upstream/i);
+
+    // AI_BACKUP_MODEL kosong -> tidak ada percobaan cadangan.
+    captured = [];
+    process.env.AI_BACKUP_MODEL = "";
+    assert.deepEqual(ebot.modelPlan(), ["deepseek-v4.1-flash"]);
+    const noBackup = await ask(hello());
+    assert.equal(noBackup.status, 502);
+    assert.equal(captured.length, 1);
+
+    // Nama model cadangan sama dengan utama -> tidak diulang.
+    captured = [];
+    process.env.AI_BACKUP_MODEL = "deepseek-v4.1-flash";
+    assert.deepEqual(ebot.modelPlan(), ["deepseek-v4.1-flash"]);
+    const same = await ask(hello());
+    assert.equal(same.status, 502);
+    assert.equal(captured.length, 1);
+  });
+
   test("membuang blok think, merapikan spasi, dan membatasi panjang jawaban", async () => {
-    behavior = (req, res) => json(res, 200, { choices: [{ message: { content: "<think>rahasia internal</think>\nHalo! Ini jawabannya.  " } }] });
+    behavior = (req, res) => replyWith(res, " thinkingrahasia internal</think>\nHalo! Ini jawabannya.  ");
     const res = await ask(hello());
     assert.equal(res.status, 200);
     assert.equal(res.body.reply, "Halo! Ini jawabannya.");
     assert.doesNotMatch(res.body.reply, /rahasia/);
 
-    behavior = (req, res) => json(res, 200, { choices: [{ message: { content: "x".repeat(5000) } }] });
+    behavior = (req, res) => replyWith(res, "x".repeat(5000));
     const long = await ask(hello());
     assert.equal(long.status, 200);
     assert.equal(long.body.reply.length, 1500);
   });
 
-  test("kegagalan AI: pesan ramah, fallback aktif, tanpa membocorkan detail/rahasia", async () => {
+  test("pesan error ramah per jenis kegagalan, tanpa membocorkan detail/rahasia", async () => {
     const cases = [
       { status: 500, body: { error: "INTERNAL-DETAIL-SECRET" }, expected: 502, msg: /tidak bisa dihubungi/i },
       { status: 401, body: { error: "invalid api key test-ai-key-123" }, expected: 502, msg: /tidak bisa dihubungi/i },
       { status: 429, body: { error: "rate limited upstream" }, expected: 503, msg: /ramai|menit/i },
-      { status: 200, body: { choices: [] }, expected: 502, msg: /tidak bisa dihubungi/i },
-      { status: 200, body: { choices: [{ message: { content: "   " } }] }, expected: 502, msg: /tidak bisa dihubungi/i }
+      { status: 200, body: { choices: [] }, expected: 502, msg: /tidak bisa dihubungi/i }
     ];
     for (const c of cases) {
       behavior = (req, res) => json(res, c.status, c.body);
@@ -218,21 +314,8 @@ describe("EverBot AI chat (/api/chat) dengan mock upstream", () => {
       assert.equal(res.body.fallback, true);
       assert.match(res.body.error, c.msg);
       const text = JSON.stringify(res.body);
-      assert.doesNotMatch(text, /INTERNAL-DETAIL-SECRET|test-ai-key-123|wusrouter|upstream/i);
+      assert.doesNotMatch(text, /INTERNAL-DETAIL-SECRET|test-ai-key-123|griphub|upstream/i);
     }
-  });
-
-  test("AI tidak merespons (timeout) → 502 cepat, tidak menggantung", async () => {
-    process.env.AI_TIMEOUT_MS = "80";
-    behavior = (req, res) => {
-      setTimeout(() => { if (!res.writableEnded) json(res, 200, { choices: [{ message: { content: "terlambat" } }] }); }, 500);
-    };
-    const start = Date.now();
-    const res = await ask(hello());
-    const elapsed = Date.now() - start;
-    assert.equal(res.status, 502);
-    assert.equal(res.body.fallback, true);
-    assert.ok(elapsed < 400, `harusnya timeout cepat, waktu: ${elapsed}ms`);
   });
 
   test("rate limit: 20 pertanyaan per 5 menit per IP, IP lain tetap bisa", async () => {

@@ -1,12 +1,14 @@
 /*
  * EverBot AI helper: builds the system prompt, validates chat history, rate limits,
- * and calls an OpenAI-compatible chat completions endpoint (default: WusRouter
- * + Deepseek V4.1 Flash 1017). The API key stays on the server.
+ * and calls an OpenAI-compatible chat completions endpoint (Griphub Router:
+ * Deepseek V4.1 Flash as primary, GPT 6 Luna as automatic backup).
+ * The API key stays on the server.
  */
 
-const DEFAULT_BASE_URL = "https://wusrouter.com/v1";
-const DEFAULT_MODEL = "ds/deepseek-v4.1-flash-1017:free";
-const DEFAULT_TIMEOUT_MS = 20000;
+const DEFAULT_BASE_URL = "https://griphubrouter.web.id/v1";
+const DEFAULT_MODEL = "deepseek-v4.1-flash";
+const DEFAULT_BACKUP_MODEL = "gpt-6-luna";
+const DEFAULT_TIMEOUT_MS = 12000;
 const MAX_TOKENS = 400;
 const MAX_REPLY_CHARS = 1500;
 const MAX_MESSAGES = 10;
@@ -21,7 +23,7 @@ const RATE_MAX_REQUESTS = 20;
 const quota = new Map();
 
 function apiKey() {
-  return String(process.env.AI_API_KEY || process.env.WUSROUTER_API_KEY || "").trim();
+  return String(process.env.AI_API_KEY || process.env.GRIPHUB_API_KEY || "").trim();
 }
 
 function isConfigured() {
@@ -36,6 +38,21 @@ function modelName() {
   return String(process.env.AI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
 }
 
+/* Set AI_BACKUP_MODEL to an empty string to disable the automatic backup model. */
+function backupModelName() {
+  if (Object.prototype.hasOwnProperty.call(process.env, "AI_BACKUP_MODEL")) {
+    return String(process.env.AI_BACKUP_MODEL || "").trim();
+  }
+  return DEFAULT_BACKUP_MODEL;
+}
+
+function modelPlan() {
+  const primary = modelName();
+  const backup = backupModelName();
+  return backup && backup !== primary ? [primary, backup] : [primary];
+}
+
+/* Timeout per model attempt (two attempts max: primary then backup). */
 function timeoutMs() {
   const n = Number(process.env.AI_TIMEOUT_MS);
   if (Number.isFinite(n) && n >= 50) return Math.min(Math.max(n, 50), 60000);
@@ -134,8 +151,8 @@ function resetChatQuota() {
 
 function cleanReply(text) {
   let out = String(text);
-  // Some reasoning models wrap their scratchpad in <think>...</think>.
-  out = out.replace(/<think>[\s\S]*?<\/think>/gi, "");
+  // Some reasoning models wrap their scratchpad in  thinking...</think>.
+  out = out.replace(/ thinking[\s\S]*?<\/think>/gi, "");
   out = out.replace(/^```(?:\w+)?\s*|\s*```$/g, "");
   out = out.trim();
   if (out.length > MAX_REPLY_CHARS) out = out.slice(0, MAX_REPLY_CHARS).trimEnd();
@@ -150,10 +167,7 @@ function upstreamError(code, status, upstreamStatus) {
   return err;
 }
 
-async function generateReply(messages, { fetchImpl = fetch } = {}) {
-  const key = apiKey();
-  if (!key) throw upstreamError("NOT_CONFIGURED", 503);
-
+async function callModel(model, messages, key, fetchImpl) {
   const signal = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
     ? AbortSignal.timeout(timeoutMs())
     : undefined;
@@ -167,7 +181,7 @@ async function generateReply(messages, { fetchImpl = fetch } = {}) {
         Authorization: "Bearer " + key
       },
       body: JSON.stringify({
-        model: modelName(),
+        model,
         messages: [{ role: "system", content: buildSystemPrompt() }, ...messages],
         max_tokens: MAX_TOKENS,
         temperature: 0.6,
@@ -195,12 +209,36 @@ async function generateReply(messages, { fetchImpl = fetch } = {}) {
   return reply;
 }
 
+/* Try the primary model first; if it fails/times out/returns nothing, try the backup model. */
+async function generateReply(messages, { fetchImpl = fetch } = {}) {
+  const key = apiKey();
+  if (!key) throw upstreamError("NOT_CONFIGURED", 503);
+
+  const plan = modelPlan();
+  let lastErr = null;
+  for (let i = 0; i < plan.length; i++) {
+    try {
+      return await callModel(plan[i], messages, key, fetchImpl);
+    } catch (err) {
+      lastErr = err;
+      if (i < plan.length - 1) {
+        const detail = err && err.upstreamStatus ? ` (upstream ${err.upstreamStatus})` : "";
+        console.error(`[everbot] model utama (${plan[i]}) gagal: ${(err && err.code) || "ERROR"}${detail}; mencoba model cadangan (${plan[i + 1]})`);
+      }
+    }
+  }
+  throw lastErr;
+}
+
 module.exports = {
   DEFAULT_BASE_URL,
   DEFAULT_MODEL,
+  DEFAULT_BACKUP_MODEL,
   isConfigured,
   baseUrl,
   modelName,
+  backupModelName,
+  modelPlan,
   nowWib,
   buildSystemPrompt,
   normalizeMessages,

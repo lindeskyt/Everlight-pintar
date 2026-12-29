@@ -33,23 +33,25 @@ Buka **Vercel → Project → Settings → Environment Variables** (berlaku untu
 | `GITHUB_BRANCH` | Tidak | Default `main`. |
 | `SESSION_SECRET` | Tidak | Kunci acak ≥ 16 karakter untuk cookie login. Jika kosong, kunci diturunkan dari `ADMIN_PASSWORD`. Mengganti password otomatis membatalkan semua sesi lama. |
 | `ADMIN_SESSION_HOURS` | Tidak | Lama login berlaku, default `8` jam. |
-| `AI_API_KEY` | Tidak (agar EverBot ber-AI) | API key WusRouter (rahasia, hanya di server). Tanpa ini EverBot menjawab dengan aturan bawaan. Bisa juga memakai nama `WUSROUTER_API_KEY`. |
-| `AI_BASE_URL` | Tidak | Default `https://wusrouter.com/v1`. |
-| `AI_MODEL` | Tidak | Default `ds/deepseek-v4.1-flash-1017:free` (Deepseek V4.1 Flash 1017). |
-| `AI_TIMEOUT_MS` | Tidak | Batas waktu panggilan ke AI dalam milidetik, default `20000`. |
+| `AI_API_KEY` | Tidak (agar EverBot ber-AI) | API key Griphub Router (rahasia, hanya di server). Tanpa ini EverBot menjawab dengan aturan bawaan. Bisa juga memakai nama `GRIPHUB_API_KEY`. |
+| `AI_BASE_URL` | Tidak | Default `https://griphubrouter.web.id/v1`. |
+| `AI_MODEL` | Tidak | Model utama, default `deepseek-v4.1-flash` (DeepSeek V4.1 Flash). |
+| `AI_BACKUP_MODEL` | Tidak | Model cadangan otomatis saat model utama gagal/timeout/kosong, default `gpt-6-luna` (GPT 6 Luna). Isi kosong untuk mematikan cadangan. |
+| `AI_TIMEOUT_MS` | Tidak | Batas waktu per percobaan model dalam milidetik, default `12000` (utama + cadangan maks 24 detik). |
 
 Setelah mengisi Environment Variables, **Redeploy** project agar nilai baru dipakai.
 
 ## EverBot AI
 
-Widget **EverBot** (tombol di kanan bawah) memakai AI **Deepseek V4.1 Flash 1017** lewat WusRouter untuk menjawab pertanyaan pengunjung.
+Widget **EverBot** (tombol di kanan bawah) memakai AI lewat **Griphub Router** untuk menjawab pertanyaan pengunjung: model utama **DeepSeek V4.1 Flash** (`deepseek-v4.1-flash`) dan model cadangan otomatis **GPT 6 Luna** (`gpt-6-luna`).
 
 - Browser memanggil `POST /api/chat` (same-origin) berisi riwayat percakapan singkat; server yang menambahkan instruksi sistem dan memanggil AI memakai `AI_API_KEY`. Kunci AI **tidak pernah** dikirim ke browser.
+- Jika model utama gagal, timeout (12 detik), atau mengembalikan jawaban kosong, server otomatis mencoba model cadangan sebelum menyerah. Jika keduanya gagal, EverBot memakai jawaban bawaan.
 - Riwayat chat hanya disimpan di memori tab (tidak di localStorage) dan otomatis hilang saat halaman ditutup/di-reload.
 - Batas: maksimal 10 pesan terakhir per permintaan, pertanyaan pengunjung 400 karakter, jawaban AI 1500 karakter, 20 pertanyaan per 5 menit per IP (best-effort di memori instance serverless).
 - Jawaban AI selalu ditampilkan sebagai teks biasa (bukan HTML).
 - Jika `AI_API_KEY` belum diisi, atau AI sedang error/offline, EverBot otomatis memakai jawaban bawaan sehingga tetap berfungsi.
-- Pertanyaan pengunjung dikirim ke layanan AI (WusRouter). Jangan mengirim data pribadi/rahasia lewat EverBot.
+- Pertanyaan pengunjung dikirim ke layanan AI (Griphub Router: DeepSeek V4.1 Flash, atau GPT 6 Luna sebagai cadangan). Jangan mengirim data pribadi/rahasia lewat EverBot.
 
 ### Membuat GitHub Token (Fine-grained)
 
@@ -79,6 +81,7 @@ Tombol **⬇ Unduh cadangan JSON** hanya untuk mencadangkan daftar artikel ke ko
 - Semua POST admin memeriksa Origin yang sama dan sesi yang valid.
 - Konten berita disaring dengan DOMPurify yang di-host sendiri (`assets/vendor/dompurify.min.js`); jika gagal dimuat, berita ditampilkan sebagai teks biasa (fail-closed).
 - Header keamanan diatur di `vercel.json`: CSP tanpa `unsafe-inline`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS.
+- Kunci AI (Griphub) hanya disimpan di Environment Variables Vercel (`AI_API_KEY`), tidak pernah ditulis di repo maupun dikirim ke browser.
 
 ## Pengembangan lokal
 
@@ -95,7 +98,7 @@ $env:ADMIN_PASSWORD="rahasia-uji"; npm run dev
 
 `scripts/dev-server.mjs` melayani file statis + `/api/*` dan menerapkan header dari `vercel.json`. Dengan `--mock-github`, semua operasi tulis hanya mengenai repo palsu di memori — repo GitHub asli tidak tersentuh. Tanpa `--mock-github`, server membaca `GITHUB_TOKEN` dari environment/`.env.local` (jangan commit `.env.local`).
 
-Untuk mencoba EverBot AI di lokal, isi `AI_API_KEY` (dan opsional `AI_BASE_URL`, `AI_MODEL`) di environment atau `.env.local`; tanpa itu EverBot otomatis memakai jawaban bawaan.
+Untuk mencoba EverBot AI di lokal, isi `AI_API_KEY` (dan opsional `AI_BASE_URL`, `AI_MODEL`, `AI_BACKUP_MODEL`, `AI_TIMEOUT_MS`) di environment atau `.env.local`; tanpa itu EverBot otomatis memakai jawaban bawaan.
 
 ## Catatan domain
 
