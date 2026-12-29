@@ -15,8 +15,9 @@ yang tersimpan di Environment Variables Vercel (tidak pernah dikirim ke browser)
 | `404.html` | Halaman tidak ditemukan |
 | `data/articles.json` | Data berita (sumber tunggal, dibaca EverNews & admin) |
 | `assets/` | CSS, JS, gambar, upload cover (`assets/uploads/`), DOMPurify lokal |
+| `api/chat.js` | Vercel Function: proxy EverBot AI (kunci AI tetap di server) |
 | `api/admin/*.js` | Vercel Functions: `login`, `logout`, `session`, `articles` |
-| `api/_lib/*.js` | Helper bersama (auth, GitHub, validasi artikel, HTTP) |
+| `api/_lib/*.js` | Helper bersama (auth, GitHub, validasi artikel, EverBot AI, HTTP) |
 | `scripts/dev-server.mjs` | Server lokal + mock GitHub untuk uji coba (tidak di-deploy) |
 | `tests/` | Uji otomatis Node (`node --test`, tidak di-deploy) |
 
@@ -32,8 +33,23 @@ Buka **Vercel → Project → Settings → Environment Variables** (berlaku untu
 | `GITHUB_BRANCH` | Tidak | Default `main`. |
 | `SESSION_SECRET` | Tidak | Kunci acak ≥ 16 karakter untuk cookie login. Jika kosong, kunci diturunkan dari `ADMIN_PASSWORD`. Mengganti password otomatis membatalkan semua sesi lama. |
 | `ADMIN_SESSION_HOURS` | Tidak | Lama login berlaku, default `8` jam. |
+| `AI_API_KEY` | Tidak (agar EverBot ber-AI) | API key WusRouter (rahasia, hanya di server). Tanpa ini EverBot menjawab dengan aturan bawaan. Bisa juga memakai nama `WUSROUTER_API_KEY`. |
+| `AI_BASE_URL` | Tidak | Default `https://wusrouter.com/v1`. |
+| `AI_MODEL` | Tidak | Default `ds/deepseek-v4.1-flash-1017:free` (Deepseek V4.1 Flash 1017). |
+| `AI_TIMEOUT_MS` | Tidak | Batas waktu panggilan ke AI dalam milidetik, default `20000`. |
 
 Setelah mengisi Environment Variables, **Redeploy** project agar nilai baru dipakai.
+
+## EverBot AI
+
+Widget **EverBot** (tombol di kanan bawah) memakai AI **Deepseek V4.1 Flash 1017** lewat WusRouter untuk menjawab pertanyaan pengunjung.
+
+- Browser memanggil `POST /api/chat` (same-origin) berisi riwayat percakapan singkat; server yang menambahkan instruksi sistem dan memanggil AI memakai `AI_API_KEY`. Kunci AI **tidak pernah** dikirim ke browser.
+- Riwayat chat hanya disimpan di memori tab (tidak di localStorage) dan otomatis hilang saat halaman ditutup/di-reload.
+- Batas: maksimal 10 pesan terakhir per permintaan, pertanyaan pengunjung 400 karakter, jawaban AI 1500 karakter, 20 pertanyaan per 5 menit per IP (best-effort di memori instance serverless).
+- Jawaban AI selalu ditampilkan sebagai teks biasa (bukan HTML).
+- Jika `AI_API_KEY` belum diisi, atau AI sedang error/offline, EverBot otomatis memakai jawaban bawaan sehingga tetap berfungsi.
+- Pertanyaan pengunjung dikirim ke layanan AI (WusRouter). Jangan mengirim data pribadi/rahasia lewat EverBot.
 
 ### Membuat GitHub Token (Fine-grained)
 
@@ -78,6 +94,8 @@ $env:ADMIN_PASSWORD="rahasia-uji"; npm run dev
 ```
 
 `scripts/dev-server.mjs` melayani file statis + `/api/*` dan menerapkan header dari `vercel.json`. Dengan `--mock-github`, semua operasi tulis hanya mengenai repo palsu di memori — repo GitHub asli tidak tersentuh. Tanpa `--mock-github`, server membaca `GITHUB_TOKEN` dari environment/`.env.local` (jangan commit `.env.local`).
+
+Untuk mencoba EverBot AI di lokal, isi `AI_API_KEY` (dan opsional `AI_BASE_URL`, `AI_MODEL`) di environment atau `.env.local`; tanpa itu EverBot otomatis memakai jawaban bawaan.
 
 ## Catatan domain
 

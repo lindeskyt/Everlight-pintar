@@ -107,9 +107,38 @@ test("JS: tidak ada password/token hardcoded atau localStorage artikel/draft", (
     assert.doesNotMatch(js, /unescape\(encodeURIComponent|btoa\(/, `${file}: base64 deprecated`);
   }
   assert.match(read("assets/js/admin.js"), /credentials:\s*"same-origin"/);
-  assert.match(read("assets/js/everbot-nav.js"), /function sanitizeHtml|innerHTML = rule \? rule\.answer : DEFAULT_ANSWER/);
-  assert.doesNotMatch(read("assets/js/everbot-nav.js"), /includes\(["']wa["']\)|Online/);
-  assert.doesNotMatch(read("assets/js/everbot-nav.js"), /createElement\(["']header|\.el-header["']\)\.remove|body\.prepend/);
+  const ebotJs = read("assets/js/everbot-nav.js");
+  assert.match(ebotJs, /const ruleAnswer = /);
+  assert.match(ebotJs, /fetch\("\/api\/chat"/);
+  assert.match(ebotJs, /botBubble\.textContent = result\.reply/);
+  assert.doesNotMatch(ebotJs, /(botBubble|bubble)\.innerHTML\s*=\s*(result|reply|data)\b/);
+  assert.doesNotMatch(ebotJs, /AI_API_KEY|WUSROUTER_API_KEY|sk-[A-Za-z0-9_-]{10,}/);
+  assert.doesNotMatch(ebotJs, /localStorage/);
+  assert.doesNotMatch(ebotJs, /includes\(["']wa["']\)|Online/);
+  assert.doesNotMatch(ebotJs, /createElement\(["']header|\.el-header["']\)\.remove|body\.prepend/);
+});
+
+test("EverBot AI: proxy server, tanpa kunci di browser, default Deepseek 1017 WusRouter", () => {
+  assert.ok(exists("api/chat.js"));
+  assert.ok(exists("api/_lib/everbot.js"));
+  const ebotLib = read("api/_lib/everbot.js");
+  assert.match(ebotLib, /https:\/\/wusrouter\.com\/v1/);
+  assert.match(ebotLib, /ds\/deepseek-v4\.1-flash-1017:free/);
+  assert.match(ebotLib, /process\.env\.AI_API_KEY/);
+  assert.match(ebotLib, /15 Januari 2027/);
+  assert.match(ebotLib, /chat\.whatsapp\.com/);
+  // Kunci asli tidak boleh ikut tersimpan di repo.
+  assert.doesNotMatch(ebotLib + read("api/chat.js"), /sk-[A-Za-z0-9_-]{20,}/);
+  // Browser hanya memanggil endpoint same-origin; CSP tetap mengizinkan connect-src 'self'.
+  const v = JSON.parse(read("vercel.json"));
+  assert.equal(v.functions["api/chat.js"].maxDuration >= 20, true);
+  const global = v.headers.find((h) => h.source === "/(.*)");
+  const csp = global.headers.find((h) => h.key === "Content-Security-Policy").value;
+  assert.match(csp, /connect-src 'self'/);
+  const envExample = read(".env.example");
+  for (const key of ["AI_API_KEY", "AI_BASE_URL", "AI_MODEL", "AI_TIMEOUT_MS"]) assert.match(envExample, new RegExp(key));
+  assert.match(read("README.md"), /AI_API_KEY/);
+  assert.match(read("README.md"), /deepseek-v4\.1-flash-1017:free/);
 });
 
 test("everbot: pola kata 'wa' tidak cocok dengan 'waktu' (regex word-boundary)", () => {
@@ -142,7 +171,8 @@ test("CSS: variabel kontras aman, tidak ada opasitas 0 permanen untuk reveal, re
   const pairs = {
     "B8400A/ffffff": 4.5, "B8400A/F8F6F2": 4.5, "5E5B70/ffffff": 4.5, "5E5B70/F8F6F2": 4.5,
     "5E5B70/FFFDF9": 4.5, "ffffff/B8400A": 4.5, "ffffff/047857": 4.5, "FFBD59/14132b": 4.5,
-    "b8b5cc/14132b": 4.5, "b8b5cc/1e1d3d": 4.5, "ffffff/1e1d3d": 4.5, "45435e/F8F6F2": 4.5
+    "b8b5cc/14132b": 4.5, "b8b5cc/1e1d3d": 4.5, "ffffff/1e1d3d": 4.5, "45435e/F8F6F2": 4.5,
+    "5E5B70/fff7ea": 4.5, "b8b5cc/262348": 4.5, "292844/fff7ea": 4.5, "ecebfa/262348": 4.5
   };
   for (const [pair, min] of Object.entries(pairs)) {
     const [a, b] = pair.split("/");

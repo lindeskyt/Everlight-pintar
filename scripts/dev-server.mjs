@@ -84,6 +84,7 @@ const MIME = {
 };
 
 const API_ROUTES = {
+  "/api/chat": "../api/chat.js",
   "/api/admin/login": "../api/admin/login.js",
   "/api/admin/logout": "../api/admin/logout.js",
   "/api/admin/session": "../api/admin/session.js",

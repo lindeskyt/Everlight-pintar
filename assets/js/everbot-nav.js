@@ -10,14 +10,14 @@
           <div class="eb-av" aria-hidden="true">🤖</div>
           <div>
             <div class="eb-title" id="ebTitle">EverBot</div>
-            <div class="eb-sub">Pemandu Everlight</div>
+            <div class="eb-sub">Asisten AI Everlight</div>
           </div>
           <button class="eb-close" id="ebClose" type="button" aria-label="Tutup EverBot">✕</button>
         </div>
         <div class="eb-body" id="ebBody" aria-live="polite">
           <div class="eb-bubble">
-            Halo! Aku <b>EverBot</b> 👋 Selamat datang di <b>Everlight Community</b>!<br>
-            Semua menu ada di tombol <b>garis tiga (☰) di kiri atas</b>. Berikut fitur yang bisa langsung kamu kunjungi:
+            Halo! Aku <b>EverBot</b>, asisten AI <b>Everlight Community</b> 👋<br>
+            Semua menu ada di tombol <b>garis tiga (☰) di kiri atas</b>. Tanya apa saja soal Everlight, atau kunjungi fitur berikut:
           </div>
           <div class="eb-grid">
             <a class="eb-feat" href="/#beranda"><b>🏠 Beranda</b><span>Halaman utama Everlight</span></a>
@@ -30,8 +30,8 @@
         </div>
         <form class="eb-foot" id="ebForm">
           <label class="sr-only" for="ebInput">Tanya EverBot</label>
-          <input id="ebInput" type="text" placeholder="Tanya EverBot seputar fitur..." autocomplete="off" maxlength="300">
-          <button class="eb-send" type="submit">Kirim</button>
+          <input id="ebInput" type="text" placeholder="Tanya EverBot apa saja soal Everlight..." autocomplete="off" maxlength="300">
+          <button class="eb-send" id="ebSend" type="submit">Kirim</button>
         </form>
       </div>
     </div>`;
@@ -215,25 +215,84 @@
     ];
     const DEFAULT_ANSWER = "Di Everlight ada fitur: <b>Beranda</b>, <b>Countdown Evermoon</b>, <b>Komunitas &amp; WhatsApp</b>, <b>EverNews</b>, <b>Admin Panel</b>, <b>TikTok Official</b>, dan <b>Mode Gelap/Terang</b>. Semuanya ada di menu garis tiga (☰) kiri atas!";
 
-    document.getElementById("ebForm").addEventListener("submit", (e) => {
+    // Chat history lives only in memory (never written to browser storage) and is trimmed to the last 10 turns.
+    const MAX_HISTORY = 10;
+    const AI_CLIENT_TIMEOUT_MS = 28000;
+    let aiHistory = [];
+    let aiBusy = false;
+
+    const form = document.getElementById("ebForm");
+    const sendBtn = document.getElementById("ebSend");
+
+    const appendBubble = (className, text) => {
+      const bubble = document.createElement("div");
+      bubble.className = "eb-bubble" + (className ? " " + className : "");
+      if (text !== undefined) bubble.textContent = text;
+      body.appendChild(bubble);
+      body.scrollTop = body.scrollHeight;
+      return bubble;
+    };
+
+    const ruleAnswer = (question) => {
+      const rule = RULES.find((r) => r.test.test(question));
+      return rule ? rule.answer : DEFAULT_ANSWER;
+    };
+
+    // Ask the server-side AI proxy. Any failure returns { kind: "fallback" } so the built-in answers still work.
+    const askAi = async (messages) => {
+      const options = {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages })
+      };
+      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+        options.signal = AbortSignal.timeout(AI_CLIENT_TIMEOUT_MS);
+      }
+      let res;
+      try { res = await fetch("/api/chat", options); } catch { return { kind: "fallback" }; }
+      let data = null;
+      try { data = await res.json(); } catch { data = null; }
+      if (res.status === 429) {
+        const msg = data && typeof data.error === "string" && data.error.length <= 200
+          ? data.error
+          : "EverBot lagi banyak ditanya nih. Coba lagi beberapa menit lagi ya.";
+        return { kind: "busy", message: msg };
+      }
+      if (res.ok && data && data.ok === true && typeof data.reply === "string" && data.reply.trim()) {
+        return { kind: "ai", reply: data.reply.trim() };
+      }
+      return { kind: "fallback" };
+    };
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const q = input.value.trim();
-      if (!q) return;
-
-      const userBubble = document.createElement("div");
-      userBubble.className = "eb-bubble user";
-      userBubble.textContent = q;
-      body.appendChild(userBubble);
-
-      const rule = RULES.find((r) => r.test.test(q));
-      const botBubble = document.createElement("div");
-      botBubble.className = "eb-bubble";
-      botBubble.innerHTML = rule ? rule.answer : DEFAULT_ANSWER;
-      body.appendChild(botBubble);
-
+      if (!q || aiBusy) return;
+      aiBusy = true;
+      if (sendBtn) sendBtn.disabled = true;
       input.value = "";
+      appendBubble("user", q);
+      const pendingHistory = aiHistory.concat({ role: "user", content: q }).slice(-MAX_HISTORY);
+      const botBubble = appendBubble("ai typing", "EverBot sedang mengetik");
+
+      const result = await askAi(pendingHistory);
+      botBubble.classList.remove("typing");
+      if (result.kind === "ai") {
+        // AI replies are always rendered as plain text, never as HTML.
+        botBubble.textContent = result.reply;
+        aiHistory = pendingHistory.concat({ role: "assistant", content: result.reply.slice(0, 2000) }).slice(-MAX_HISTORY);
+      } else if (result.kind === "busy") {
+        botBubble.textContent = result.message;
+      } else {
+        // AI belum diatur / offline / error: pakai jawaban bawaan (HTML statis yang tepercaya).
+        botBubble.className = "eb-bubble";
+        botBubble.innerHTML = ruleAnswer(q);
+      }
       body.scrollTop = body.scrollHeight;
-      input.focus();
+      aiBusy = false;
+      if (sendBtn) sendBtn.disabled = false;
+      if (!overlay.hidden) input.focus();
     });
 
     // Auto-greeting: once per browser session, only on the home page without a #section hash.

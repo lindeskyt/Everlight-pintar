@@ -259,6 +259,22 @@ html[data-theme="dark"] .eb-bubble { background: #262348; color: #ecebfa; }
   border-radius: 14px 14px 4px 14px;
   max-width: 85%;
 }
+.eb-bubble.ai { white-space: pre-wrap; overflow-wrap: anywhere; }
+.eb-bubble.typing { color: #5E5B70; font-style: italic; }
+.eb-bubble.typing::after {
+  content: "...";
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: ebDots 1.2s steps(4, end) infinite;
+}
+@keyframes ebDots { from { width: 0; } to { width: 1.2em; } }
+html[data-theme="dark"] .eb-bubble.typing { color: #b8b5cc; }
+.eb-send[disabled] { opacity: .6; cursor: wait; }
+@media (prefers-reduced-motion: reduce) {
+  .eb-bubble.typing::after { animation: none; width: auto; }
+}
 .eb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .eb-feat {
   display: flex;
